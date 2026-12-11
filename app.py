@@ -6,9 +6,8 @@ from pydantic import BaseModel, Field
 from google import genai
 from google.genai import types
 
-# Optional Supabase import with graceful fallback
 try:
-    from supabase import create_client, Client
+    from supabase import create_client
     SUPABASE_AVAILABLE = True
 except ImportError:
     SUPABASE_AVAILABLE = False
@@ -47,7 +46,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- STRUCTURED OUTPUT SCHEMA FOR GEMINI ---
+# --- STRUCTURED OUTPUT SCHEMA ---
 class SupportPlan(BaseModel):
     empathy_message: str = Field(description="Warm, validating 2-sentence response in plain human language.")
     urgency_tier: str = Field(description="One of: Low, Moderate, High")
@@ -57,17 +56,28 @@ class SupportPlan(BaseModel):
     auto_drafted_request: str = Field(description="A ready-to-send short request email/note to the matched department.")
     handoff_brief: str = Field(description="3-bullet concise summary for a human advisor so the student never repeats their story.")
 
-# --- LOAD POLICIES & INIT CLIENTS ---
 @st.cache_data
 def load_policies():
     with open("policies.json", "r", encoding="utf-8") as f:
         return json.load(f)
 
+def get_secret(name: str) -> str:
+    val = os.getenv(name, "")
+    if not val:
+        try:
+            val = st.secrets.get(name, "")
+        except Exception:
+            val = ""
+    return str(val).strip()
+
 def get_supabase():
-    url = os.getenv("SUPABASE_URL") or st.secrets.get("SUPABASE_URL", "")
-    key = os.getenv("SUPABASE_KEY") or st.secrets.get("SUPABASE_KEY", "")
+    url = get_secret("SUPABASE_URL")
+    key = get_secret("SUPABASE_KEY")
     if SUPABASE_AVAILABLE and url and key:
-        return create_client(url, key)
+        try:
+            return create_client(url, key)
+        except Exception:
+            return None
     return None
 
 def log_to_db(table_name: str, payload: dict):
@@ -78,50 +88,66 @@ def log_to_db(table_name: str, payload: dict):
             return True
         except Exception:
             pass
-    # Always keep session state synced so live demo works seamlessly
     st.session_state.setdefault(table_name, []).append(payload)
     return False
 
-def generate_support_plan(student_input: str, selected_category: str, policies: list) -> SupportPlan:
-    api_key = os.getenv("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY", "")
-    if not api_key:
-        # Smart fallback if API key isn't entered yet during local UI testing
-        return SupportPlan(
-            empathy_message="It makes complete sense that you're feeling stressed right now—dealing with sudden deadlines and financial holds alone is exhausting. Let's break this into simple steps so you don't have to wait weeks for help.",
-            urgency_tier="Moderate",
-            matched_department="Financial Aid & Scholarships Office",
-            estimated_resolution="Under 24 hours (vs. 3-week general queue)",
-            checklist_steps=[
-                "Download your provisional scholarship sanction letter from the student portal.",
-                "Submit the 14-day fee-extension waiver below to freeze late penalties immediately.",
-                "Share your auto-generated reference number with the Hostel Warden desk."
-            ],
-            auto_drafted_request="Subject: Request for 14-Day Fee Deferral – Pending Scholarship Disbursement\n\nDear Financial Aid Team,\n\nI am writing to request a 14-day fee deferral for my current semester/hostel dues as my approved scholarship disbursement is currently in processing. My provisional sanction details are attached. Kindly place a temporary hold on late fees while this clears.\n\nThank you,\nAnanya (1st Year Undergraduate)",
-            handoff_brief="• Student facing acute exam-week stress triggered by delayed scholarship disbursement and looming hostel fine.\n• Needs immediate 14-day fee-deferral confirmation from Financial Aid.\n• Non-clinical root cause; routing directly to Financial Aid avoids 3-week counseling queue."
+def fallback_plan(selected_category: str, policies: list) -> SupportPlan:
+    matched = next((p for p in policies if p["category"] == selected_category), policies[0])
+    urgency = "High" if selected_category == "Feeling Overwhelmed or Lonely" else "Moderate"
+    return SupportPlan(
+        empathy_message="It makes complete sense that you're feeling overwhelmed right now—dealing with sudden campus stressors alone is exhausting. Let's break this into clear, immediate steps so you don't have to wait weeks for support.",
+        urgency_tier=urgency,
+        matched_department=matched["department"],
+        estimated_resolution=f"{matched['sla']} (vs. 3-week general queue)",
+        checklist_steps=matched["steps"],
+        auto_drafted_request=(
+            f"Subject: Priority Support Request – {matched['policy_title']}\n\n"
+            f"Dear {matched['department']} Team,\n\n"
+            f"I am reaching out regarding {matched['policy_title'].lower()}. "
+            f"Could you kindly review my request and apply the standard student accommodation/hold while this is processed?\n\n"
+            f"Thank you,\nAnanya (1st Year Undergraduate)"
+        ),
+        handoff_brief=(
+            f"• Student experiencing acute stress related to {selected_category.lower()}.\n"
+            f"• Matched policy: {matched['policy_title']} ({matched['department']}).\n"
+            f"• Pre-triaged via CampusEase to bypass the 3-week general counseling bottleneck."
         )
+    )
+
+def generate_support_plan(student_input: str, selected_category: str, policies: list) -> SupportPlan:
+    api_key = get_secret("GEMINI_API_KEY")
+    if not api_key:
+        return fallback_plan(selected_category, policies)
 
     client = genai.Client(api_key=api_key)
     prompt = f"""
     You are CampusEase, a warm, human-centered university support assistant replacing 12 confusing department portals and a 3-week appointment waitlist.
-    
+
     Student Selected Category: {selected_category}
     Student Message: "{student_input}"
-    
+
     University Support Policies (across 12 departments):
     {json.dumps(policies, indent=2)}
-    
+
     Analyze the student's situation empathetically. Identify whether this can be solved immediately via self-service steps, draft the exact administrative request email/form for them so they save time, and prepare a concise 3-bullet handoff brief in case they choose to talk to a human advisor.
     """
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=SupportPlan,
-            temperature=0.3
-        )
-    )
-    return SupportPlan.model_validate_json(response.text)
+
+    for model_name in ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]:
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=SupportPlan,
+                    temperature=0.3
+                )
+            )
+            return SupportPlan.model_validate_json(response.text)
+        except Exception:
+            continue
+
+    return fallback_plan(selected_category, policies)
 
 # --- SESSION STATE ---
 if "plan" not in st.session_state:
@@ -143,7 +169,6 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# Urgent Crisis Top Strip (Always accessible)
 with st.expander("🆘 Need urgent emotional support right now? (Instant 24/7 Campus Crisis Line)"):
     st.error("**Immediate Support Available:** Call Campus Crisis Helpline **1800-555-0199** or walk into **Student Wellness Room 102** (Zero wait time, confidential).")
 
@@ -161,7 +186,6 @@ if c3.button("💛 Feeling Overwhelmed / Lonely", use_container_width=True):
 if c4.button("😴 Health & Sleep Burnout", use_container_width=True):
     st.session_state.category = "Health & Sleep"
 
-# Quick One-Click Demo Scenarios for Live Pitch
 st.markdown("**Quick Demo Scenarios (for live walkthrough):**")
 d1, d2, d3 = st.columns(3)
 if d1.button("Demo 1: Scholarship Hold + Fine Panic"):
@@ -225,7 +249,7 @@ if st.session_state.plan:
     with col_right:
         st.markdown("#### ✉️ Auto-Drafted Request (Ready to Send)")
         st.caption("We pre-wrote this for you based on university policy:")
-        edited_draft = st.text_area("Review or edit before sending:", value=plan.auto_drafted_request, height=175)
+        st.text_area("Review or edit before sending:", value=plan.auto_drafted_request, height=175)
         if st.button("📨 Send Request Directly to Department"):
             st.success(f"Sent to **{plan.matched_department}**! Ticket #CE-2048 created — no manual form needed.")
 
