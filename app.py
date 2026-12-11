@@ -86,8 +86,8 @@ def log_to_db(table_name: str, payload: dict):
         try:
             sb.table(table_name).insert(payload).execute()
             return True
-        except Exception:
-            pass
+        except Exception as e:
+            st.warning(f"DB sync note: {e}")
     st.session_state.setdefault(table_name, []).append(payload)
     return False
 
