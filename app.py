@@ -25,13 +25,13 @@ st.markdown("""
     .main { background-color: #F7F9F8; }
     .hero-box {
         background: linear-gradient(135deg, #1E3A3A 0%, #2C5E5A 100%);
-        padding: 2rem;
+        padding: 1.6rem 2rem;
         border-radius: 16px;
         color: white;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.2rem;
     }
-    .hero-box h1 { color: #FFFFFF; margin-bottom: 0.4rem; font-size: 2.1rem; }
-    .hero-box p { color: #D8ECEA; font-size: 1.05rem; margin: 0; }
+    .hero-box h1 { color: #FFFFFF; margin-bottom: 0.3rem; font-size: 2rem; }
+    .hero-box p { color: #D8ECEA; font-size: 1rem; margin: 0; }
     .card {
         background: white;
         padding: 1.4rem;
@@ -39,6 +39,14 @@ st.markdown("""
         border: 1px solid #E2E8E6;
         box-shadow: 0 2px 8px rgba(0,0,0,0.03);
         margin-bottom: 1rem;
+    }
+    .step-pill-active {
+        background: #1E3A3A; color: white; padding: 8px 14px;
+        border-radius: 10px; font-weight: 600; text-align: center;
+    }
+    .step-pill-inactive {
+        background: #E6ECEA; color: #4B5E5A; padding: 8px 14px;
+        border-radius: 10px; font-weight: 500; text-align: center;
     }
     .badge-low { background:#E3F5EA; color:#136F3A; padding:4px 12px; border-radius:20px; font-weight:600; font-size:0.85rem; }
     .badge-mod { background:#FEF3C7; color:#92400E; padding:4px 12px; border-radius:20px; font-weight:600; font-size:0.85rem; }
@@ -184,6 +192,8 @@ def generate_support_plan(student_input: str, selected_category: str, policies: 
     return fallback_plan(student_input, selected_category, policies)
 
 # --- SESSION STATE ---
+if "step" not in st.session_state:
+    st.session_state.step = 1
 if "plan" not in st.session_state:
     st.session_state.plan = None
 if "student_query" not in st.session_state:
@@ -206,61 +216,95 @@ st.markdown("""
 with st.expander("🆘 Need urgent emotional support right now? (Instant 24/7 Campus Crisis Line)"):
     st.error("**Immediate Support Available:** Call Campus Crisis Helpline **1800-555-0199** or walk into **Student Wellness Room 102** (Zero wait time, confidential).")
 
-# --- SCREEN 1: HUMAN-FIRST SITUATION PICKER ---
-st.subheader("1. What's weighing on you today?")
-st.caption("Pick what feels closest, or just type in your own words below.")
+# --- STEP NAVIGATION BAR ---
+nav1, nav2, nav3 = st.columns(3)
+with nav1:
+    cls1 = "step-pill-active" if st.session_state.step == 1 else "step-pill-inactive"
+    st.markdown(f'<div class="{cls1}">Step 1: Share Your Situation</div>', unsafe_allow_html=True)
+    if st.session_state.step > 1:
+        if st.button("← Edit Issue", key="nav_btn_1", use_container_width=True):
+            st.session_state.step = 1
+            st.rerun()
 
-c1, c2, c3, c4 = st.columns(4)
-if c1.button("📚 Exam & Academic Pressure", use_container_width=True):
-    st.session_state.category = "Exam & Academic Pressure"
-if c2.button("💳 Fees, Aid & Housing", use_container_width=True):
-    st.session_state.category = "Fees & Housing"
-if c3.button("💛 Feeling Overwhelmed / Lonely", use_container_width=True):
-    st.session_state.category = "Feeling Overwhelmed or Lonely"
-if c4.button("😴 Health & Sleep Burnout", use_container_width=True):
-    st.session_state.category = "Health & Sleep"
+with nav2:
+    cls2 = "step-pill-active" if st.session_state.step == 2 else "step-pill-inactive"
+    st.markdown(f'<div class="{cls2}">Step 2: Instant Self-Service Plan</div>', unsafe_allow_html=True)
+    if st.session_state.plan and st.session_state.step != 2:
+        if st.button("View Action Plan", key="nav_btn_2", use_container_width=True):
+            st.session_state.step = 2
+            st.rerun()
 
-st.markdown("**Quick Demo Scenarios (for live walkthrough):**")
-d1, d2, d3 = st.columns(3)
-if d1.button("Demo 1: Scholarship Hold + Fine Panic"):
-    st.session_state.category = "Fees & Housing"
-    st.session_state.student_query = "My scholarship hasn't credited yet and tomorrow is the hostel fee deadline. I can't sleep because I'm worried about the late fine and losing my room."
-if d2.button("Demo 2: Overlapping Midterms Burnout"):
-    st.session_state.category = "Exam & Academic Pressure"
-    st.session_state.student_query = "I have three project submissions and a midterm in 48 hours and I'm completely frozen. I don't know which department handles short extensions."
-if d3.button("Demo 3: Acute Isolation & Anxiety"):
-    st.session_state.category = "Feeling Overwhelmed or Lonely"
-    st.session_state.student_query = "I'm a 1st-year living away from home for the first time. I feel totally isolated, skipping classes, and I don't think I can wait 3 weeks to talk to someone."
+with nav3:
+    cls3 = "step-pill-active" if st.session_state.step == 3 else "step-pill-inactive"
+    st.markdown(f'<div class="{cls3}">Step 3: 1-Click Human Check-In</div>', unsafe_allow_html=True)
+    if st.session_state.plan and st.session_state.step != 3:
+        if st.button("Talk to Human →", key="nav_btn_3", use_container_width=True):
+            st.session_state.step = 3
+            st.rerun()
 
-user_text = st.text_area(
-    f"Selected area: **{st.session_state.category}** — Tell us what's happening in your own words:",
-    value=st.session_state.student_query,
-    height=100,
-    placeholder="Example: My scholarship is delayed and I'm panicking about the late fee..."
-)
+st.write("")
 
-if st.button("✨ Find My Simplest Next Step", type="primary"):
-    if user_text.strip():
-        st.session_state.student_query = user_text
-        st.session_state.escalated = False
-        with st.spinner("Matching campus policies & preparing your personal action plan..."):
-            plan = generate_support_plan(user_text, st.session_state.category, policies)
-            st.session_state.plan = plan
-            log_to_db("self_service_plans", {
-                "timestamp": datetime.utcnow().isoformat(),
-                "category": st.session_state.category,
-                "query": user_text,
-                "department": plan.matched_department,
-                "urgency": plan.urgency_tier
-            })
-    else:
-        st.warning("Please type a sentence or click one of the quick demo scenarios above.")
+# ==========================================
+# SCREEN 1: HUMAN-FIRST SITUATION PICKER
+# ==========================================
+if st.session_state.step == 1:
+    st.subheader("What's weighing on you today?")
+    st.caption("Pick what feels closest, or just type in your own words below.")
 
-# --- SCREEN 2: GUIDED SELF-SERVICE ACTION PLAN ---
-if st.session_state.plan:
+    c1, c2, c3, c4 = st.columns(4)
+    if c1.button("📚 Exam & Academic Pressure", use_container_width=True):
+        st.session_state.category = "Exam & Academic Pressure"
+    if c2.button("💳 Fees, Aid & Housing", use_container_width=True):
+        st.session_state.category = "Fees & Housing"
+    if c3.button("💛 Feeling Overwhelmed / Lonely", use_container_width=True):
+        st.session_state.category = "Feeling Overwhelmed or Lonely"
+    if c4.button("😴 Health & Sleep Burnout", use_container_width=True):
+        st.session_state.category = "Health & Sleep"
+
+    st.markdown("**Quick Demo Scenarios (for live walkthrough):**")
+    d1, d2, d3 = st.columns(3)
+    if d1.button("Demo 1: Scholarship Hold + Fine Panic", use_container_width=True):
+        st.session_state.category = "Fees & Housing"
+        st.session_state.student_query = "My scholarship hasn't credited yet and tomorrow is the hostel fee deadline. I can't sleep because I'm worried about the late fine and losing my room."
+    if d2.button("Demo 2: Overlapping Midterms Burnout", use_container_width=True):
+        st.session_state.category = "Exam & Academic Pressure"
+        st.session_state.student_query = "I have three project submissions and a midterm in 48 hours and I'm completely frozen. I don't know which department handles short extensions."
+    if d3.button("Demo 3: Acute Isolation & Anxiety", use_container_width=True):
+        st.session_state.category = "Feeling Overwhelmed or Lonely"
+        st.session_state.student_query = "I'm a 1st-year living away from home for the first time. I feel totally isolated, skipping classes, and I don't think I can wait 3 weeks to talk to someone."
+
+    user_text = st.text_area(
+        f"Selected area: **{st.session_state.category}** — Tell us what's happening in your own words:",
+        value=st.session_state.student_query,
+        height=110,
+        placeholder="Example: My scholarship is delayed and I'm panicking about the late fee..."
+    )
+
+    if st.button("✨ Find My Simplest Next Step →", type="primary"):
+        if user_text.strip():
+            st.session_state.student_query = user_text
+            st.session_state.escalated = False
+            with st.spinner("Matching campus policies & preparing your personal action plan..."):
+                plan = generate_support_plan(user_text, st.session_state.category, policies)
+                st.session_state.plan = plan
+                log_to_db("self_service_plans", {
+                    "timestamp": datetime.utcnow().isoformat(),
+                    "category": st.session_state.category,
+                    "query": user_text,
+                    "department": plan.matched_department,
+                    "urgency": plan.urgency_tier
+                })
+            st.session_state.step = 2
+            st.rerun()
+        else:
+            st.warning("Please type a sentence or click one of the quick demo scenarios above.")
+
+# ==========================================
+# SCREEN 2: GUIDED SELF-SERVICE ACTION PLAN
+# ==========================================
+elif st.session_state.step == 2 and st.session_state.plan:
     plan: SupportPlan = st.session_state.plan
-    st.divider()
-    st.subheader("2. Your Personal Action Plan")
+    st.subheader("Your Personal Self-Service Action Plan")
 
     badge_class = "badge-low" if plan.urgency_tier == "Low" else ("badge-mod" if plan.urgency_tier == "Moderate" else "badge-high")
     st.markdown(f"""
@@ -287,22 +331,43 @@ if st.session_state.plan:
         if st.button("📨 Send Request Directly to Department"):
             st.success(f"Sent to **{plan.matched_department}**! Ticket #CE-2048 created — no manual form needed.")
 
-    # --- SCREEN 3: ONE-CLICK HUMAN ESCALATION ---
     st.divider()
-    st.subheader("3. Still want to talk to a real person?")
+    b1, b2 = st.columns([1, 2])
+    with b1:
+        if st.button("← Back to Edit Issue", use_container_width=True):
+            st.session_state.step = 1
+            st.rerun()
+    with b2:
+        if st.button("🤝 Still want to talk to a real person? Book 1-Click Check-In →", type="primary", use_container_width=True):
+            st.session_state.step = 3
+            st.rerun()
+
+# ==========================================
+# SCREEN 3: ONE-CLICK HUMAN ESCALATION
+# ==========================================
+elif st.session_state.step == 3 and st.session_state.plan:
+    plan: SupportPlan = st.session_state.plan
+    st.subheader("1-Click Human Advisor Check-In")
     st.caption("Skip the 3-week waitlist and never repeat your story. One click sends your pre-filled summary straight to a human advisor.")
 
-    with st.container():
-        st.info(f"**Auto-Generated Advisor Handoff Brief (No repeated intake):**\n\n{plan.handoff_brief}")
-        slot_choice = st.selectbox(
-            "Choose your preferred human check-in:",
-            [
-                "Today, 4:30 PM — 15-min Peer Wellbeing Listener (Zoom)",
-                "Tomorrow, 10:00 AM — Direct Specialist Call (" + plan.matched_department + ")",
-                "Tomorrow, 2:00 PM — In-Person Drop-In (Student Hub Room 104)"
-            ]
-        )
-        if st.button("🤝 Confirm 1-Click Human Check-In", type="primary"):
+    st.info(f"**Auto-Generated Advisor Handoff Brief (No repeated intake):**\n\n{plan.handoff_brief}")
+
+    slot_choice = st.selectbox(
+        "Choose your preferred human check-in:",
+        [
+            "Today, 4:30 PM — 15-min Peer Wellbeing Listener (Zoom)",
+            "Tomorrow, 10:00 AM — Direct Specialist Call (" + plan.matched_department + ")",
+            "Tomorrow, 2:00 PM — In-Person Drop-In (Student Hub Room 104)"
+        ]
+    )
+
+    c_back, c_confirm = st.columns([1, 2])
+    with c_back:
+        if st.button("← Back to Action Plan", use_container_width=True):
+            st.session_state.step = 2
+            st.rerun()
+    with c_confirm:
+        if st.button("🤝 Confirm 1-Click Human Check-In", type="primary", use_container_width=True):
             st.session_state.escalated = True
             log_to_db("escalated_cases", {
                 "timestamp": datetime.utcnow().isoformat(),
@@ -314,3 +379,9 @@ if st.session_state.plan:
 
     if st.session_state.escalated:
         st.success(f"✅ **Confirmed!** Your slot (**{slot_choice}**) is booked, and your brief has been shared with **{plan.matched_department}** so you don't have to explain everything from scratch.")
+        if st.button("Start a New Support Request"):
+            st.session_state.step = 1
+            st.session_state.plan = None
+            st.session_state.student_query = ""
+            st.session_state.escalated = False
+            st.rerun()
