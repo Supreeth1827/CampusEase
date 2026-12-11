@@ -86,16 +86,50 @@ def log_to_db(table_name: str, payload: dict):
         try:
             sb.table(table_name).insert(payload).execute()
             return True
-        except Exception as e:
-            st.warning(f"DB sync note: {e}")
+        except Exception:
+            pass
     st.session_state.setdefault(table_name, []).append(payload)
     return False
 
-def fallback_plan(selected_category: str, policies: list) -> SupportPlan:
-    matched = next((p for p in policies if p["category"] == selected_category), policies[0])
-    urgency = "High" if selected_category == "Feeling Overwhelmed or Lonely" else "Moderate"
+def fallback_plan(student_input: str, selected_category: str, policies: list) -> SupportPlan:
+    text = student_input.lower()
+    keyword_map = {
+        "visa": "11. International",
+        "frro": "11. International",
+        "homesick": "11. International",
+        "international": "11. International",
+        "harass": "12. Campus Safety",
+        "unsafe": "12. Campus Safety",
+        "bully": "12. Campus Safety",
+        "threat": "12. Campus Safety",
+        "adhd": "9. Accessibility",
+        "disability": "9. Accessibility",
+        "extra time": "9. Accessibility",
+        "placement": "10. Career Services",
+        "interview": "10. Career Services",
+        "career": "10. Career Services",
+        "hostel": "3. Hostel",
+        "roommate": "3. Hostel",
+        "sleep": "8. Campus Health",
+        "fatigue": "8. Campus Health",
+        "counsel": "6. Student Counseling",
+        "lonely": "7. Peer Support",
+        "isolated": "7. Peer Support",
+        "midterm": "5. Examination Cell",
+        "extension": "5. Examination Cell",
+    }
+    matched = None
+    for kw, dept_prefix in keyword_map.items():
+        if kw in text:
+            matched = next((p for p in policies if p["department"].startswith(dept_prefix)), None)
+            if matched:
+                break
+    if not matched:
+        matched = next((p for p in policies if p["category"] == selected_category), policies[0])
+
+    urgency = "High" if any(w in text for w in ["unsafe", "harass", "crisis", "panic", "isolated", "threat"]) else "Moderate"
     return SupportPlan(
-        empathy_message="It makes complete sense that you're feeling overwhelmed right now—dealing with sudden campus stressors alone is exhausting. Let's break this into clear, immediate steps so you don't have to wait weeks for support.",
+        empathy_message="It makes complete sense that you're stressed right now—navigating university procedures on top of everything else is exhausting. Let's get this routed to the right team immediately.",
         urgency_tier=urgency,
         matched_department=matched["department"],
         estimated_resolution=f"{matched['sla']} (vs. 3-week general queue)",
@@ -103,21 +137,21 @@ def fallback_plan(selected_category: str, policies: list) -> SupportPlan:
         auto_drafted_request=(
             f"Subject: Priority Support Request – {matched['policy_title']}\n\n"
             f"Dear {matched['department']} Team,\n\n"
-            f"I am reaching out regarding {matched['policy_title'].lower()}. "
-            f"Could you kindly review my request and apply the standard student accommodation/hold while this is processed?\n\n"
+            f"I am reaching out regarding {matched['policy_title'].lower()} ({student_input.strip()}). "
+            f"Could you kindly review my request and guide me on the immediate next step?\n\n"
             f"Thank you,\nAnanya (1st Year Undergraduate)"
         ),
         handoff_brief=(
-            f"• Student experiencing acute stress related to {selected_category.lower()}.\n"
-            f"• Matched policy: {matched['policy_title']} ({matched['department']}).\n"
-            f"• Pre-triaged via CampusEase to bypass the 3-week general counseling bottleneck."
+            f"• Student requested urgent assistance: \"{student_input.strip()}\".\n"
+            f"• Auto-routed to {matched['department']} under {matched['policy_title']}.\n"
+            f"• Pre-triaged via CampusEase to bypass the 3-week general counseling queue."
         )
     )
 
 def generate_support_plan(student_input: str, selected_category: str, policies: list) -> SupportPlan:
     api_key = get_secret("GEMINI_API_KEY")
     if not api_key:
-        return fallback_plan(selected_category, policies)
+        return fallback_plan(student_input, selected_category, policies)
 
     client = genai.Client(api_key=api_key)
     prompt = f"""
@@ -147,7 +181,7 @@ def generate_support_plan(student_input: str, selected_category: str, policies: 
         except Exception:
             continue
 
-    return fallback_plan(selected_category, policies)
+    return fallback_plan(student_input, selected_category, policies)
 
 # --- SESSION STATE ---
 if "plan" not in st.session_state:
