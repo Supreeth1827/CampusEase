@@ -1,0 +1,57 @@
+[
+  {
+    "department": "Financial Aid & Scholarships Office",
+    "category": "Fees & Housing",
+    "policy_title": "Scholarship Delay Fee-Deferral Rule",
+    "steps": [
+      "Download your provisional scholarship sanction letter from the student portal.",
+      "Submit a 14-day fee-extension request before the due date to automatically waive late fines.",
+      "Share the ticket reference with the Hostel Warden office so room access remains active."
+    ],
+    "sla": "24 hours"
+  },
+  {
+    "department": "Academic Advising & Exam Cell",
+    "category": "Exam & Academic Pressure",
+    "policy_title": "Short-Term Assessment Extension & Study Coaching",
+    "steps": [
+      "Request a 72-hour compassionate coursework extension up to 24 hours before submission.",
+      "Book a 20-minute peer academic triage session to prioritize overlapping deadlines.",
+      "Notify your course coordinator using the unified advisor note (no medical certificate required for first request)."
+    ],
+    "sla": "12 hours"
+  },
+  {
+    "department": "Student Wellbeing & Peer Support Center",
+    "category": "Feeling Overwhelmed or Lonely",
+    "policy_title": "Same-Day Peer Drop-In & Urgent Care Bypass",
+    "steps": [
+      "Try a 3-minute guided grounding reset while your support match is prepared.",
+      "Choose a same-day 15-minute Peer Listener call (no 3-week waitlist).",
+      "If distress is acute, escalate directly to the On-Call Wellbeing Counselor with your pre-filled summary."
+    ],
+    "sla": "Same day (within 2 hours)"
+  },
+  {
+    "department": "Hostel & Campus Housing Services",
+    "category": "Fees & Housing",
+    "policy_title": "Emergency Roommate Mediation & Maintenance Priority",
+    "steps": [
+      "Log a confidential living-environment adjustment request without alerting roommates.",
+      "Request temporary quiet-study pod access for 7 days during exam weeks.",
+      "Schedule a 10-minute Resident Advisor mediation check-in."
+    ],
+    "sla": "24 hours"
+  },
+  {
+    "department": "Campus Health & Sleep Clinic",
+    "category": "Health & Sleep",
+    "policy_title": "Sleep & Burnout Recovery Check-In",
+    "steps": [
+      "Complete a 60-second sleep-debt & fatigue check.",
+      "Access the campus nurse fast-track consultation (bypasses general outpatient queue).",
+      "Receive an automated academic fatigue accommodation note if needed."
+    ],
+    "sla": "Same day"
+  }
+]
