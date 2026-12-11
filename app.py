@@ -40,6 +40,13 @@ st.markdown("""
         box-shadow: 0 2px 8px rgba(0,0,0,0.03);
         margin-bottom: 1rem;
     }
+    .kb-card {
+        background: #FFFFFF;
+        padding: 1rem 1.2rem;
+        border-radius: 12px;
+        border: 1px solid #E2E8E6;
+        margin-bottom: 0.8rem;
+    }
     .step-pill-active {
         background: #1E3A3A; color: white; padding: 8px 14px;
         border-radius: 10px; font-weight: 600; text-align: center;
@@ -245,7 +252,7 @@ with nav3:
 st.write("")
 
 # ==========================================
-# SCREEN 1: HUMAN-FIRST SITUATION PICKER
+# SCREEN 1: HUMAN-FIRST SITUATION PICKER + SELF-BROWSE KB
 # ==========================================
 if st.session_state.step == 1:
     st.subheader("What's weighing on you today?")
@@ -298,6 +305,28 @@ if st.session_state.step == 1:
             st.rerun()
         else:
             st.warning("Please type a sentence or click one of the quick demo scenarios above.")
+
+    # --- SELF-BROWSE 12-DEPARTMENT KNOWLEDGE BASE ---
+    st.divider()
+    with st.expander("📚 Prefer to figure it out yourself? Browse all 12 Departments & Self-Service Policies"):
+        st.caption("All 12 university departments and their instant self-service checklists unified in one place:")
+        kb_filter = st.selectbox(
+            "Filter by support area:",
+            ["All 12 Departments", "Fees & Housing", "Exam & Academic Pressure", "Feeling Overwhelmed or Lonely", "Health & Sleep"]
+        )
+        filtered_policies = (
+            policies if kb_filter == "All 12 Departments"
+            else [p for p in policies if p["category"] == kb_filter]
+        )
+        for p in filtered_policies:
+            steps_html = "".join([f"<li>{s}</li>" for s in p["steps"]])
+            st.markdown(f"""
+            <div class="kb-card">
+                <strong>{p['department']}</strong> &nbsp;•&nbsp; <span style="color:#2C5E5A; font-weight:600;">{p['policy_title']}</span>
+                <span style="float:right; background:#EEF4F2; padding:2px 10px; border-radius:12px; font-size:0.8rem;">SLA: {p['sla']}</span>
+                <ul style="margin-top:0.5rem; margin-bottom:0.2rem; color:#374151;">{steps_html}</ul>
+            </div>
+            """, unsafe_allow_html=True)
 
 # ==========================================
 # SCREEN 2: GUIDED SELF-SERVICE ACTION PLAN
