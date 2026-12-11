@@ -1,6 +1,6 @@
 [
   {
-    "department": "Financial Aid & Scholarships Office",
+    "department": "1. Financial Aid & Scholarships Office",
     "category": "Fees & Housing",
     "policy_title": "Scholarship Delay Fee-Deferral Rule",
     "steps": [
@@ -11,47 +11,124 @@
     "sla": "24 hours"
   },
   {
-    "department": "Academic Advising & Exam Cell",
-    "category": "Exam & Academic Pressure",
-    "policy_title": "Short-Term Assessment Extension & Study Coaching",
-    "steps": [
-      "Request a 72-hour compassionate coursework extension up to 24 hours before submission.",
-      "Book a 20-minute peer academic triage session to prioritize overlapping deadlines.",
-      "Notify your course coordinator using the unified advisor note (no medical certificate required for first request)."
-    ],
-    "sla": "12 hours"
-  },
-  {
-    "department": "Student Wellbeing & Peer Support Center",
-    "category": "Feeling Overwhelmed or Lonely",
-    "policy_title": "Same-Day Peer Drop-In & Urgent Care Bypass",
-    "steps": [
-      "Try a 3-minute guided grounding reset while your support match is prepared.",
-      "Choose a same-day 15-minute Peer Listener call (no 3-week waitlist).",
-      "If distress is acute, escalate directly to the On-Call Wellbeing Counselor with your pre-filled summary."
-    ],
-    "sla": "Same day (within 2 hours)"
-  },
-  {
-    "department": "Hostel & Campus Housing Services",
+    "department": "2. Student Accounts & Billing Office",
     "category": "Fees & Housing",
-    "policy_title": "Emergency Roommate Mediation & Maintenance Priority",
+    "policy_title": "Emergency Installment & Late-Fee Waiver",
     "steps": [
-      "Log a confidential living-environment adjustment request without alerting roommates.",
-      "Request temporary quiet-study pod access for 7 days during exam weeks.",
-      "Schedule a 10-minute Resident Advisor mediation check-in."
+      "Select the 2-part semester tuition installment option in the Billing tab.",
+      "Upload proof of pending bank transfer or family income hardship.",
+      "Receive an automated 10-day hold on portal registration blocks."
     ],
     "sla": "24 hours"
   },
   {
-    "department": "Campus Health & Sleep Clinic",
-    "category": "Health & Sleep",
-    "policy_title": "Sleep & Burnout Recovery Check-In",
+    "department": "3. Hostel & Campus Housing Services",
+    "category": "Fees & Housing",
+    "policy_title": "Confidential Roommate Mediation & Quiet-Pod Access",
     "steps": [
-      "Complete a 60-second sleep-debt & fatigue check.",
-      "Access the campus nurse fast-track consultation (bypasses general outpatient queue).",
-      "Receive an automated academic fatigue accommodation note if needed."
+      "Log a confidential living-environment adjustment request without alerting roommates.",
+      "Request temporary 24/7 quiet-study pod access for 7 days during exam weeks.",
+      "Schedule a 10-minute Resident Advisor check-in."
+    ],
+    "sla": "24 hours"
+  },
+  {
+    "department": "4. Academic Advising & Tutoring Center",
+    "category": "Exam & Academic Pressure",
+    "policy_title": "Academic Triage & Course Load Rebalancing",
+    "steps": [
+      "Run a 5-minute credit-load check to see if dropping or auditing one elective protects your GPA.",
+      "Book a same-day 20-minute peer academic triage session to prioritize overlapping deadlines.",
+      "Generate a unified study-plan note for your faculty mentor."
+    ],
+    "sla": "12 hours"
+  },
+  {
+    "department": "5. Examination Cell & Registrar",
+    "category": "Exam & Academic Pressure",
+    "policy_title": "72-Hour Compassionate Assessment Extension",
+    "steps": [
+      "Request a 72-hour coursework extension up to 24 hours before submission.",
+      "Use your first-time self-certification option (no medical certificate required).",
+      "Send the auto-drafted extension notice directly to your course coordinator."
+    ],
+    "sla": "12 hours"
+  },
+  {
+    "department": "6. Student Counseling & Psychological Services",
+    "category": "Feeling Overwhelmed or Lonely",
+    "policy_title": "Urgent Triage & Same-Day Counselor Escalation",
+    "steps": [
+      "Complete a 2-minute emotional check-in so urgent cases bypass the 3-week routine waitlist.",
+      "Choose a same-day 20-minute triage call with an on-call wellbeing counselor.",
+      "Share your auto-generated handoff brief so you never have to repeat your story."
+    ],
+    "sla": "Same day (within 2 hours)"
+  },
+  {
+    "department": "7. Peer Support & Campus Belonging Hub",
+    "category": "Feeling Overwhelmed or Lonely",
+    "policy_title": "1-on-1 Peer Listener & First-Year Transition Match",
+    "steps": [
+      "Match with a trained senior student peer listener for a casual 15-minute chat today.",
+      "Opt into low-pressure small-group study or hobby circles on campus.",
+      "Set a gentle weekly check-in reminder."
     ],
     "sla": "Same day"
+  },
+  {
+    "department": "8. Campus Health & Sleep Clinic",
+    "category": "Health & Sleep",
+    "policy_title": "Burnout, Fatigue & Sleep Recovery Fast-Track",
+    "steps": [
+      "Complete a 60-second sleep-debt and physical fatigue check.",
+      "Book a fast-track campus nurse check-in (bypasses general outpatient queue).",
+      "Download an official academic fatigue accommodation note if needed."
+    ],
+    "sla": "Same day"
+  },
+  {
+    "department": "9. Accessibility & Neurodiversity Services",
+    "category": "Exam & Academic Pressure",
+    "policy_title": "Temporary Exam & Sensory Accommodations",
+    "steps": [
+      "Request extra exam time or a low-distraction testing room while documentation is pending.",
+      "Access free speech-to-text and note-taking tools through the student license.",
+      "Schedule a confidential 15-minute accommodation setup call."
+    ],
+    "sla": "24 hours"
+  },
+  {
+    "department": "10. Career Services & Internship Cell",
+    "category": "Exam & Academic Pressure",
+    "policy_title": "Placement & Interview Stress Support",
+    "steps": [
+      "Request an exam-clash reschedule letter if a placement test overlaps with an internal assessment.",
+      "Book a 15-minute mock interview or resume triage slot.",
+      "Access alumni mentor office hours for career anxiety."
+    ],
+    "sla": "24 hours"
+  },
+  {
+    "department": "11. International & Out-of-State Student Office",
+    "category": "Feeling Overwhelmed or Lonely",
+    "policy_title": "Relocation, Homesickness & Documentation Support",
+    "steps": [
+      "Get instant checklist verification for visa, FRRO, or local address documentation.",
+      "Connect with regional student buddy groups to ease relocation isolation.",
+      "Request emergency travel documentation letters."
+    ],
+    "sla": "24 hours"
+  },
+  {
+    "department": "12. Campus Safety, Ethics & Ombudsperson",
+    "category": "Feeling Overwhelmed or Lonely",
+    "policy_title": "Confidential Harassment, Bullying & Safety Escalation",
+    "steps": [
+      "Log a confidential, timestamped incident report without confronting anyone directly.",
+      "Request immediate campus security escort or safe-room relocation.",
+      "Connect directly with the Student Ombudsperson for protected resolution."
+    ],
+    "sla": "Immediate (< 1 hour)"
   }
 ]
